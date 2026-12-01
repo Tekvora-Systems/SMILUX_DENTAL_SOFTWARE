@@ -17,11 +17,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Lexend', 'sans-serif'],
-        lexend: ['Lexend', 'sans-serif'],
-        inter: ['Lexend', 'sans-serif'],
-        'better-grade': ["'Better Grade'", 'cursive'],
-        script: ["'Better Grade'", 'cursive'],
+        sans: ['Instrument Sans', 'sans-serif'],
+        lexend: ['Instrument Sans', 'sans-serif'],
+        inter: ['Instrument Sans', 'sans-serif'],
+        'instrument-sans': ['Instrument Sans', 'sans-serif'],
+        'better-grade': ['Instrument Sans', 'cursive'],
+        script: ['Instrument Sans', 'cursive'],
       },
       colors: {
         brand: {

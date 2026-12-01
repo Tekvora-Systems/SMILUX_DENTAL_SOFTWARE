@@ -5,6 +5,7 @@ import Topbar from './Topbar.jsx';
 import Footer from './Footer.jsx';
 import HelpModal from './HelpModal.jsx';
 import PlansModal from './PlansModal.jsx';
+import useDocumentTitle from '../../hooks/useDocumentTitle.js';
 
 export default function AppLayout({ children, user, onLogout, onQuickAction }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -18,6 +19,9 @@ export default function AppLayout({ children, user, onLogout, onQuickAction }) {
       return false;
     }
   });
+
+  // Update browser tab title + meta tags based on current route
+  useDocumentTitle();
 
   const handleToggleCollapse = () => {
     setIsCollapsed((prev) => {

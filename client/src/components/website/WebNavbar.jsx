@@ -94,13 +94,31 @@ const CARD_STYLE = {
   animation: 'megaIn 0.17s cubic-bezier(0.16,1,0.3,1) forwards',
 };
 
+// ─── Auth helpers ────────────────────────────────────────────────────────────
+function getLoggedInUser() {
+  try {
+    const token = localStorage.getItem('smilux_token');
+    const saved = localStorage.getItem('smilux_user');
+    if (token && saved) return JSON.parse(saved);
+  } catch { /* ignore */ }
+  return null;
+}
+
 // ─── Main component ─────────────────────────────────────────────────────────
 export default function WebNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null); // 'features' | 'solutions' | null
+  const [loggedInUser, setLoggedInUser] = useState(() => getLoggedInUser());
   const navbarRef = useRef(null);
   const navigate = useNavigate();
+
+  // Keep auth state in sync if the user logs in/out in another tab
+  useEffect(() => {
+    const onStorage = () => setLoggedInUser(getLoggedInUser());
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 4);
@@ -185,19 +203,38 @@ export default function WebNavbar() {
 
           {/* CTAs */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            <button type="button" onClick={() => navigate('/login')}
-              className="h-[32px] px-4 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap">
-              Login
-            </button>
-            <button type="button" onClick={() => navigate('/register')}
-              className="h-[32px] px-4 text-[13px] font-semibold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded   hover:brightness-105 active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap">
-              Start Free Trial
-            </button>
-            <button type="button" onClick={() => scrollTo('#about')}
-              className="h-[32px] px-4 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded  [0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><title>sprint-demo</title><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"><path d="M6 3h12a3.5 3.5 0 0 1 3.5 3.5V13a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 13V6.5A3.5 3.5 0 0 1 6 3" /><path d="m12.319 7.513l1.504.981a1.5 1.5 0 0 1 0 2.512l-1.504.981A1.5 1.5 0 0 1 10 10.731V8.769a1.5 1.5 0 0 1 2.319-1.256M10 16.5L9 21m5-4.5l1 4.5m-7.5 0h9" /></g></svg>
-              Book a Demo
-            </button>
+            {loggedInUser ? (
+              /* ── Logged-in state ── */
+              <>
+                <span className="text-[13px] text-[#595959] font-medium hidden lg:block">
+                  Hi, <span className="font-semibold text-[#222323]">{loggedInUser.name?.split(' ')[0] ?? 'there'}</span>
+                </span>
+                <button type="button" onClick={() => navigate('/dashboard')}
+                  className="h-[32px] px-4 text-[13px] font-semibold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-105 active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                  </svg>
+                  Dashboard
+                </button>
+              </>
+            ) : (
+              /* ── Logged-out state ── */
+              <>
+                <button type="button" onClick={() => navigate('/login')}
+                  className="h-[32px] px-4 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap">
+                  Login
+                </button>
+                <button type="button" onClick={() => navigate('/register')}
+                  className="h-[32px] px-4 text-[13px] font-semibold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-105 active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap">
+                  Start Free Trial
+                </button>
+                <button type="button" onClick={() => scrollTo('#about')}
+                  className="h-[32px] px-4 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><title>sprint-demo</title><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"><path d="M6 3h12a3.5 3.5 0 0 1 3.5 3.5V13a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 13V6.5A3.5 3.5 0 0 1 6 3" /><path d="m12.319 7.513l1.504.981a1.5 1.5 0 0 1 0 2.512l-1.504.981A1.5 1.5 0 0 1 10 10.731V8.769a1.5 1.5 0 0 1 2.319-1.256M10 16.5L9 21m5-4.5l1 4.5m-7.5 0h9" /></g></svg>
+                  Book a Demo
+                </button>
+              </>
+            )}
           </div>
 
           {/* Mobile burger */}
@@ -345,12 +382,24 @@ export default function WebNavbar() {
           </div>
 
           <div className="pt-3 flex flex-col gap-2 border-t border-[#E7E7E7] mt-2">
-            <button type="button" onClick={() => { setMenuOpen(false); navigate('/login'); }}
-              className="w-full h-9 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] cursor-pointer">Login</button>
-            <button type="button" onClick={() => { setMenuOpen(false); navigate('/register'); }}
-              className="w-full h-9 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded hover:brightness-105 cursor-pointer">Start Free Trial</button>
-            <button type="button" onClick={() => { setMenuOpen(false); scrollTo('#about'); }}
-              className="w-full h-9 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] cursor-pointer">Book a Demo</button>
+            {loggedInUser ? (
+              <button type="button" onClick={() => { setMenuOpen(false); navigate('/dashboard'); }}
+                className="w-full h-9 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-105 cursor-pointer flex items-center justify-center gap-2">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                Go to Dashboard
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => { setMenuOpen(false); navigate('/login'); }}
+                  className="w-full h-9 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] cursor-pointer">Login</button>
+                <button type="button" onClick={() => { setMenuOpen(false); navigate('/register'); }}
+                  className="w-full h-9 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-105 cursor-pointer">Start Free Trial</button>
+                <button type="button" onClick={() => { setMenuOpen(false); scrollTo('#about'); }}
+                  className="w-full h-9 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded hover:bg-[#F2F5F7] cursor-pointer">Book a Demo</button>
+              </>
+            )}
           </div>
         </div>
       )}

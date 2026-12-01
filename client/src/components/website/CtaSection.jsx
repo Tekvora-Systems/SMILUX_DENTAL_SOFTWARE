@@ -10,8 +10,18 @@ const PERKS = [
   'Onboarding call with our team',
 ];
 
+function getLoggedInUser() {
+  try {
+    const token = localStorage.getItem('smilux_token');
+    const saved = localStorage.getItem('smilux_user');
+    if (token && saved) return JSON.parse(saved);
+  } catch { /* ignore */ }
+  return null;
+}
+
 export default function CtaSection() {
   const navigate = useNavigate();
+  const loggedInUser = getLoggedInUser();
 
   return (
     <section id="about" className="w-full bg-white   px-4 sm:px-6 lg:px-8 py-6">
@@ -52,27 +62,44 @@ export default function CtaSection() {
               </Reveal>
 
               <Reveal delay={0.15} className="mt-7 flex flex-wrap gap-3">
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                  onClick={() => navigate('/register')}
-                  className="h-10 px-5 text-[13.5px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded  -[0px_1px_2px_rgba(0,0,0,0.10)] hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
-                >
-                  Create Your Free Clinic
-                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </motion.button>
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                  onClick={() => navigate('/login')}
-                  className="h-10 px-5 text-[13.5px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded  [0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#F2F5F7] transition-all cursor-pointer"
-                >
-                  I already have an account
-                </motion.button>
+                {loggedInUser ? (
+                  <motion.button
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                    onClick={() => navigate('/dashboard')}
+                    className="h-10 px-5 text-[13.5px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
+                  >
+                    Go to Dashboard
+                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                  </motion.button>
+                ) : (
+                  <>
+                    <motion.button
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                      onClick={() => navigate('/register')}
+                      className="h-10 px-5 text-[13.5px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded  -[0px_1px_2px_rgba(0,0,0,0.10)] hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
+                    >
+                      Create Your Free Clinic
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                      </svg>
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                      onClick={() => navigate('/login')}
+                      className="h-10 px-5 text-[13.5px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded  [0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#F2F5F7] transition-all cursor-pointer"
+                    >
+                      I already have an account
+                    </motion.button>
+                  </>
+                )}
               </Reveal>
 
               <Reveal as="p" delay={0.2} className="mt-6 text-[11px] text-[#595959]">

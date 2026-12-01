@@ -1,6 +1,15 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+function getLoggedInUser() {
+  try {
+    const token = localStorage.getItem('smilux_token');
+    const saved = localStorage.getItem('smilux_user');
+    if (token && saved) return JSON.parse(saved);
+  } catch { /* ignore */ }
+  return null;
+}
+
 const LINKS = {
   Product: [['Features', '#features'], ['Pricing', '#pricing'], ['Integrations', '#'], ['Changelog', '#'], ['Roadmap', '#']],
   Solutions: [['General Dentistry', '#'], ['Orthodontics', '#'], ['Multi-Branch', '#'], ['Dental Labs', '#']],
@@ -16,6 +25,7 @@ const SOCIALS = [
 
 export default function WebFooter() {
   const navigate = useNavigate();
+  const loggedInUser = getLoggedInUser();
   const scrollTo = (href) => {
     if (href.startsWith('#')) {
       const el = document.querySelector(href);
@@ -45,18 +55,29 @@ export default function WebFooter() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <button
-                onClick={() => navigate('/register')}
-                className="h-9 px-5 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded  -[0px_1px_2px_rgba(0,0,0,0.10)] hover:brightness-110 active:scale-[0.998] transition-all cursor-pointer"
-              >
-                Start 14-Day Free Trial
-              </button>
-              <button
-                onClick={() => navigate('/login')}
-                className="h-9 px-5 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded  [0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer"
-              >
-                Sign In
-              </button>
+              {loggedInUser ? (
+                <button
+                  onClick={() => navigate('/dashboard')}
+                  className="h-9 px-5 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)] rounded hover:brightness-110 active:scale-[0.998] transition-all cursor-pointer flex items-center gap-2"
+                >
+                  Go to Dashboard →
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => navigate('/register')}
+                    className="h-9 px-5 text-[13px] font-bold text-white bg-[linear-gradient(180deg,#1ba7ce_0%,#0e7394_100%)]   rounded  -[0px_1px_2px_rgba(0,0,0,0.10)] hover:brightness-110 active:scale-[0.998] transition-all cursor-pointer"
+                  >
+                    Start 14-Day Free Trial
+                  </button>
+                  <button
+                    onClick={() => navigate('/login')}
+                    className="h-9 px-5 text-[13px] font-semibold text-[#0f5d77] bg-[linear-gradient(180deg,#FDFDFD_0%,#F2F5F7_100%)] border border-[#E4E4E8] rounded  [0px_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#F2F5F7] active:scale-[0.998] transition-all cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

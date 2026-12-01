@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-sans: 'Lexend', sans-serif;
-    --font-better-grade: 'Better Grade', cursive;
+    --font-sans: 'Instrument Sans', sans-serif;
+    --font-better-grade: 'Instrument Sans', sans-serif;
 
     /* Brand Colors */
     --brand-blue: #118bb0;
@@ -64,7 +64,7 @@
 
 @layer utilities {
   .font-better-grade {
-    font-family: var(--font-better-grade), 'Better Grade', cursive !important;
+    font-family: var(--font-sans) !important;
   }
 
   .text-brand-pink {

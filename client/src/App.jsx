@@ -13,6 +13,7 @@ import OtpVerifyPage from './pages/OtpVerify.jsx';
 import ForgotPasswordPage from './pages/ForgotPassword.jsx';
 import RegisterPage from './pages/Register.jsx';
 import ReferralProgram from './pages/ReferralProgram.jsx';
+import SettingsPage from './pages/Settings.jsx';
 import GettingStarted from './pages/GettingStarted.jsx';
 import { AppLayout } from './components/layout';
 import {
@@ -217,12 +218,7 @@ function AppRoutes({ loggedInUser, setLoggedInUser }) {
           />
           <Route
             path="/settings"
-            element={
-              <GenericFeatureView
-                title="Clinic Settings"
-                description="Practice profile, M-Pesa Daraja API keys, SHA integration keys, and user permissions."
-              />
-            }
+            element={<SettingsPage />}
           />
           <Route
             path="/notifications"

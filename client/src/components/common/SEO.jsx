@@ -1,22 +1,34 @@
 import { useEffect } from 'react';
 
+const SITE = 'Smilux Software';
+const DEFAULT_TITLE = `${SITE} — Smart Dental Practice Management System`;
+
+function setMeta(selector, attr, value) {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
+/**
+ * Drop-in SEO component for public / auth pages.
+ * Sets <title>, meta description, keywords, and OG/Twitter titles.
+ */
 export default function SEO({ title, description, keywords }) {
   useEffect(() => {
-    const defaultTitle = 'Smilux Software — Smart Dental Practice Management System';
-    document.title = title ? `${title} | Smilux Software` : defaultTitle;
+    const fullTitle = title ? `${title} | ${SITE}` : DEFAULT_TITLE;
+    document.title = fullTitle;
+
+    setMeta('meta[name="title"]', 'content', fullTitle);
+    setMeta('meta[property="og:title"]', 'content', fullTitle);
+    setMeta('meta[name="twitter:title"]', 'content', fullTitle);
 
     if (description) {
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute('content', description);
-      }
+      setMeta('meta[name="description"]', 'content', description);
+      setMeta('meta[property="og:description"]', 'content', description);
+      setMeta('meta[name="twitter:description"]', 'content', description);
     }
 
     if (keywords) {
-      let metaKeys = document.querySelector('meta[name="keywords"]');
-      if (metaKeys) {
-        metaKeys.setAttribute('content', keywords);
-      }
+      setMeta('meta[name="keywords"]', 'content', keywords);
     }
   }, [title, description, keywords]);
 
